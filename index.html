@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Workspace</title>
+<style>
+  :root{
+    --accent:#ffd700;
+    --soft:rgba(255,215,0,.16);
+    --panel:rgba(15,35,22,.84);
+    --sunken:rgba(6,20,11,.92);
+    --text:#ffffff;
+    --muted:rgba(255,255,255,.6);
+    --line:rgba(255,215,0,.35);
+    --radius:14px;
+    --shadow:0 12px 40px rgba(0,0,0,.5);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;width:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text)}
+
+  body{
+    background:
+      radial-gradient(circle at 12% -10%, rgba(255,0,0,.22), transparent 34%),
+      radial-gradient(circle at 88% -10%, rgba(0,170,70,.30), transparent 34%),
+      linear-gradient(160deg,#063b22,#0b1f14 46%,#2a0505);
+  }
+  body.light{background:linear-gradient(160deg,#eff6ff,#ffffff 60%,#dbeafe)}
+
+  ::-webkit-scrollbar{width:9px;height:9px}
+  ::-webkit-scrollbar-thumb{background:var(--soft);border-radius:5px}
+  ::-webkit-scrollbar-thumb:hover{background:var(--accent)}
+
+  #bar{
+    position:absolute;top:0;left:0;right:0;height:56px;
+    display:flex;align-items:center;gap:14px;padding:0 18px;
+    background:var(--panel);border-bottom:1px solid var(--line);
+    backdrop-filter:blur(6px);z-index:5;
+  }
+  .brand{font-weight:700;color:var(--accent);white-space:nowrap;font-size:15px}
+  #clock{color:var(--muted);font-size:12px;margin-left:auto;white-space:nowrap}
+  .pill{
+    background:var(--soft);border:1px solid var(--line);color:var(--text);
+    padding:7px 12px;border-radius:8px;cursor:pointer;font-size:12px;white-space:nowrap
+  }
+  .pill:hover{background:var(--accent);color:#14161a;border-color:var(--accent)}
+
+  .panel{
+    position:absolute;display:flex;flex-direction:column;
+    background:var(--panel);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);backdrop-filter:blur(6px);
+    overflow:hidden;
+  }
+  .p-head{
+    flex:none;display:flex;align-items:center;gap:8px;padding:11px 14px;
+    background:var(--soft);border-bottom:1px solid var(--line);
+    font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;
+    text-transform:uppercase;cursor:grab;user-select:none;
+  }
+  .p-head:active{cursor:grabbing}
+  .p-head .spacer{flex:1}
+  .p-head .meta{font-size:11px;color:var(--muted);font-weight:400;text-transform:none;letter-spacing:0}
+  .p-body{flex:1;min-height:0;overflow:auto;padding:14px}
+  .handle{position:absolute;right:0;bottom:0;width:18px;height:18px;cursor:nwse-resize}
+  .handle::after{
+    content:"";position:absolute;right:4px;bottom:4px;width:9px;height:9px;
+    border-right:2px solid var(--accent);border-bottom:2px solid var(--accent);opacity:.7;
+  }
+  .mini{
+    border:1px solid var(--line);background:transparent;color:var(--text);
+    padding:3px 9px;border-radius:6px;font-size:10px;cursor:pointer
+  }
+  .mini:hover{background:var(--accent);color:#14161a;border-color:var(--accent)}
+
+  #calcDisplay{
+    width:100%;border:1px solid var(--line);background:var(--sunken);
+    color:var(--text);border-radius:9px;padding:14px;font-size:26px;
+    text-align:right;outline:none;margin-bottom:12px;
+  }
+  .keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+  .keys button{
+    height:44px;border:1px solid var(--line);border-radius:8px;
+    background:var(--soft);color:var(--text);font-size:15px;cursor:pointer
+  }
+  .keys button:hover{background:var(--accent);color:#14161a;border-color:var(--accent)}
+  .keys .eq{background:var(--accent);color:#14161a;font-weight:700}
+  .hist-title{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);
+    text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px;padding-top:12px;border-top:1px solid var(--line)}
+  .hist-item{
+    display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:7px;
+    cursor:pointer;font-size:12px;border:1px solid transparent
+  }
+  .hist-item:hover{background:var(--soft);border-color:var(--line)}
+  .hist-item .expr{flex:1;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hist-item .res{color:var(--accent);font-weight:700;white-space:nowrap}
+  .empty{font-size:12px;color:var(--muted);text-align:center;padding:16px;border:1px dashed var(--line);border-radius:8px}
+
+  #note{
+    flex:1;width:100%;border:1px solid var(--line);background:var(--sunken);
+    color:var(--text);border-radius:9px;padding:14px;font-size:15px;line-height:1.6;
+    outline:none;resize:none;font-family:inherit
+  }
+  .note-wrap{display:flex;flex-direction:column;gap:10px;height:100%}
+  .note-foot{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)}
+
+  #clipInput{
+    width:100%;border:1px solid var(--line);background:var(--sunken);color:var(--text);
+    border-radius:8px;padding:10px 12px;font-size:13px;outline:none
+  }
+  .clip-list{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .clip-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);
+    border-radius:8px;background:var(--soft);font-size:13px
+  }
+  .clip-item .txt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .clip-item .acts{display:flex;gap:6px;flex:none}
+
+  #settings{
+    position:absolute;width:330px;min-width:280px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);backdrop-filter:blur(8px);display:none;flex-direction:column;overflow:hidden
+  }
+  #settings.open{display:flex}
+  .set-head{
+    display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--soft);
+    border-bottom:1px solid var(--line);font-size:12px;font-weight:700;color:var(--accent);
+    text-transform:uppercase;letter-spacing:.04em;cursor:grab;user-select:none
+  }
+  .set-head .spacer{flex:1}
+  .set-body{padding:14px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+  .group{border:1px solid var(--line);border-radius:10px;padding:12px;background:rgba(255,255,255,.03)}
+  .group h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:10px}
+  .swatches{display:flex;flex-wrap:wrap;gap:8px}
+  .swatch{
+    width:34px;height:34px;border-radius:8px;border:2px solid transparent;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--soft)
+  }
+  .swatch.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;padding:5px 0}
+  input[type=color]{width:44px;height:28px;border:1px solid var(--line);border-radius:6px;background:var(--sunken);cursor:pointer}
+  input[type=range]{width:130px;accent-color:var(--accent)}
+  .toggle{
+    position:relative;width:44px;height:24px;border-radius:999px;background:var(--sunken);
+    border:1px solid var(--line);cursor:pointer;flex:none
+  }
+  .toggle::after{
+    content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;
+    background:var(--muted);transition:.2s
+  }
+  .toggle.on{background:var(--accent)}
+  .toggle.on::after{left:22px;background:#14161a}
+
+  #snowLayer{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+  .flake{position:absolute;top:-24px;color:var(--accent);user-select:none}
+  @keyframes fall{from{transform:translateY(-24px)}to{transform:translateY(105vh)}}
+
+  #toast{
+    position:absolute;bottom:18px;left:50%;transform:translateX(-50%);
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    padding:8px 18px;font-size:12px;color:var(--muted);opacity:0;transition:.25s;z-index:20
+  }
+  #toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <span class="brand">🎄 Christmas Workspace</span>
+  <button class="pill" id="settingsBtn">⚙ Settings</button>
+  <button class="pill" id="resetBtn">↺ Reset layout</button>
+  <span id="clock">—</span>
+</div>
+
+<section class="panel" id="pCalc" style="left:40px;top:80px;width:380px;height:520px">
+  <div class="p-head" data-drag="pCalc">
+    <span>🧮 Calculator</span><span class="spacer"></span><span class="meta" id="histMeta">0</span>
+  </div>
+  <div class="p-body">
+    <input id="calcDisplay" value="0" readonly>
+    <div class="keys" id="keypad">
+      <button data-act="clear">C</button><button data-act="back">⌫</button>
+      <button data-act="pct">%</button><button data-act="op" data-val="/">÷</button>
+      <button data-act="num" data-val="7">7</button><button data-act="num" data-val="8">8</button>
+      <button data-act="num" data-val="9">9</button><button data-act="op" data-val="*">×</button>
+      <button data-act="num" data-val="4">4</button><button data-act="num" data-val="5">5</button>
+      <button data-act="num" data-val="6">6</button><button data-act="op" data-val="-">−</button>
+      <button data-act="num" data-val="1">1</button><button data-act="num" data-val="2">2</button>
+      <button data-act="num" data-val="3">3</button><button data-act="op" data-val="+">+</button>
+      <button data-act="num" data-val="0">0</button><button data-act="dot">.</button>
+      <button data-act="neg">±</button><button class="eq" data-act="eq">=</button>
+    </div>
+    <div class="hist-title"><span>History</span><span id="histCount">0</span></div>
+    <div id="historyList"></div>
+  </div>
+  <div class="handle" data-resize="pCalc"></div>
+</section>
+
+<section class="panel" id="pNotes" style="left:440px;top:80px;width:520px;height:420px">
+  <div class="p-head" data-drag="pNotes">
+    <span>📝 Sticky Note</span><span class="spacer"></span><span class="meta" id="noteCount">0 chars</span>
+  </div>
+  <div class="p-body">
+    <div class="note-wrap">
+      <textarea id="note" placeholder="Type your note here…"></textarea>
+      <div class="note-foot">
+        <span id="noteStatus">Saved</span>
+        <button class="mini" id="noteClear">Clear</button>
+      </div>
+    </div>
+  </div>
+  <div class="handle" data-resize="pNotes"></div>
+</section>
+
+<section class="panel" id="pClips" style="left:40px;top:620px;width:380px;height:260px">
+  <div class="p-head" data-drag="pClips">
+    <span>📋 Clipboard</span><span class="spacer"></span><span class="meta" id="clipMeta">0</span>
+  </div>
+  <div class="p-body">
+    <input id="clipInput" placeholder="Type or paste, press Enter to save">
+    <div class="clip-list" id="clipList"></div>
+  </div>
+  <div class="handle" data-resize="pClips"></div>
+</section>
+
+<div id="settings">
+  <div class="set-head" data-drag="settingsWin">
+    <span>⚙ Settings</span><span class="spacer"></span><span class="mini" id="settingsClose">✕</span>
+  </div>
+  <div class="set-body">
+    <div class="group">
+      <h4>Theme</h4>
+      <div class="swatches" id="themeSwatches"></div>
+    </div>
+    <div class="group">
+      <h4>Accent</h4>
+      <div class="row"><span>Colour</span><input type="color" id="accentPicker" value="#ffd700"></div>
+    </div>
+    <div class="group">
+      <h4>Background</h4>
+      <div class="row"><span>Light</span><div class="toggle" id="lightToggle"></div></div>
+      <div class="row"><span>Snow</span><div class="toggle on" id="snowToggle"></div></div>
+    </div>
+    <div class="group">
+      <h4>Info</h4>
+      <div class="row" style="color:var(--muted)"><span id="diag">—</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="snowLayer"></div>
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+const $ = id => document.getElementById(id);
+const KEY = 'xmasWorkspace.v2';
+
+const DEF = {
+  theme:'christmas', accent:'#ffd700', light:false, snow:true,
+  note:'', clips:[], history:[],
+  panels:{
+    pCalc:{x:40,y:80,w:380,h:520},
+    pNotes:{x:440,y:80,w:520,h:420},
+    pClips:{x:40,y:620,w:380,h:260}
+  }
+};
+
+let state = load();
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEF));
+    const s = JSON.parse(raw);
+    const merged = Object.assign({}, DEF, s, {
+      panels: Object.assign({}, DEF.panels, s.panels || {})
+    });
+    /* normalise legacy clip objects into plain strings */
+    merged.clips = (s.clips || []).map(c =>
+      typeof c === 'string' ? c : (c && typeof c.text === 'string' ? c.text : null)
+    ).filter(Boolean);
+    return merged;
+  }catch(e){ return JSON.parse(JSON.stringify(DEF)); }
+}
+
+let saveTimer;
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(e){}
+}
+function saveSoon(){ clearTimeout(saveTimer); saveTimer = save; }
+
+function esc(s){
+  return String(s).replace(/[&<>"']/g, m => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[m]));
+}
+
+function toast(msg){
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- themes ---------- */
+const THEMES = {
+  christmas:{ icon:'🎄', accent:'#ffd700', light:false },
+  midnight: { icon:'🌙', accent:'#38bdf8', light:false },
+  candy:    { icon:'🍬', accent:'#ff2d78', light:true  },
+  snow:     { icon:'❄️', accent:'#2563eb', light:true  },
+  cocoa:    { icon:'☕', accent:'#e0a96d', light:false },
+  forest:   { icon:'🌲', accent:'#86efac', light:false }
+};
+
+const swWrap = $('themeSwatches');
+Object.keys(THEMES).forEach(k => {
+  const s = document.createElement('div');
+  s.className = 'swatch';
+  s.dataset.theme = k;
+  s.title = k;
+  s.textContent = THEMES[k].icon;
+  s.onclick = () => {
+    state.theme  = k;
+    state.accent = THEMES[k].accent;
+    state.light  = THEMES[k].light;
+    applyTheme(); save(); render();
+  };
+  swWrap.appendChild(s);
+});
+
+function applyTheme(){
+  const t = THEMES[state.theme] || THEMES.christmas;
+  document.documentElement.style.setProperty('--accent', state.accent);
+  document.documentElement.style.setProperty('--soft', hexSoft(state.accent));
+  document.body.classList.toggle('light', state.light);
+  $('accentPicker').value = state.accent;
+  $('lightToggle').classList.toggle('on', state.light);
+  $('snowToggle').classList.toggle('on', state.snow);
+  document.querySelectorAll('.swatch').forEach(s =>
+    s.classList.toggle('sel', s.dataset.theme === state.theme)
+  );
+  buildSnow();
+  $('diag').textContent = `DPR ${(window.devicePixelRatio||1).toFixed(2)} · ${window.innerWidth}×${window.innerHeight}`;
+}
+
+function hexSoft(hex){
+  const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '');
+  if(!m) return 'rgba(255,215,0,.16)';
+  return `rgba(${parseInt(m[1],16)},${parseInt(m[2],16)},${parseInt(m[3],16)},.16)`;
+}
+
+$('accentPicker').addEventListener('input', e => { state.accent = e.target.value; applyTheme(); save(); });
+$('lightToggle').addEventListener('click', () => { state.light = !state.light; applyTheme(); save(); });
+$('snowToggle').addEventListener('click',  () => { state.snow  = !state.snow;  applyTheme(); save(); });
+
+function buildSnow(){
+  const layer = $('snowLayer');
+  layer.innerHTML = '';
+  if(!state.snow) return;
+  for(let i=0;i<44;i++){
+    const f = document.createElement('div');
+    f.className = 'flake';
+    f.textContent = '❄';
+    f.style.left = (Math.random()*100)+'vw';
+    f.style.fontSize = (8+Math.random()*16)+'px';
+    f.style.opacity = (.3+Math.random()*.6).toFixed(2);
+    f.style.animation = `fall ${(6+Math.random()*12).toFixed(1)}s linear ${(-Math.random()*12).toFixed(1)}s infinite`;
+    layer.appendChild(f);
+  }
+}
+
+$('settingsBtn').addEventListener('click', e => { e.stopPropagation(); $('settings').classList.toggle('open'); });
+$('settingsClose').addEventListener('click', () => $('settings').classList.remove('open'));
+$('resetBtn').addEventListener('click', () => { placeDefaults(); save(); render(); toast('Layout reset'); });
+
+/* ---------- drag & resize ---------- */
+function bindDragResize(){
+  document.querySelectorAll('[data-drag]').forEach(h => {
+    h.addEventListener('mousedown', e => {
+      if(e.target.closest('button')) return;
+      e.preventDefault();
+      const el = document.getElementById(h.dataset.drag);
+      const r  = el.getBoundingClientRect();
+      const dx = e.clientX - r.left, dy = e.clientY - r.top;
+      const mv = ev => { el.style.left=(ev.clientX-dx)+'px'; el.style.top=(ev.clientY-dy)+'px'; };
+      const up = () => {
+        document.removeEventListener('mousemove',mv);
+        document.removeEventListener('mouseup',up);
+        state.panels[h.dataset.drag] = {
+          x:parseFloat(el.style.left), y:parseFloat(el.style.top),
+          w:r.width, h:el.getBoundingClientRect().height
+        };
+        save();
+      };
+      document.addEventListener('mousemove',mv);
+      document.addEventListener('mouseup',up);
+    });
+  });
+
+  document.querySelectorAll('[data-resize]').forEach(h => {
+    h.addEventListener('mousedown', e => {
+      e.preventDefault();
+      const el = document.getElementById(h.dataset.resize);
+      const r  = el.getBoundingClientRect();
+      const mv = ev => {
+        el.style.width  = Math.max(280, ev.clientX - r.left)+'px';
+        el.style.height = Math.max(180, ev.clientY - r.top)+'px';
+      };
+      const up = () => {
+        document.removeEventListener('mousemove',mv);
+        document.removeEventListener('mouseup',up);
+        state.panels[h.dataset.resize] = {
+          x:r.left, y:r.top,
+          w:el.getBoundingClientRect().width,
+          h:el.getBoundingClientRect().height
+        };
+        save();
+      };
+      document.addEventListener('mousemove',mv);
+      document.addEventListener('mouseup',up);
+    });
+  });
+}
+
+function placeDefaults(){
+  state.panels.pCalc  = {x:40,  y:80,  w:380, h:520};
+  state.panels.pNotes = {x:440, y:80,  w:520, h:420};
+  state.panels.pClips = {x:40,  y:620, w:380, h:260};
+}
+
+/* ---------- calculator ---------- */
+const disp = $('calcDisplay');
+let expr = '0';
+function showExpr(){ disp.value = expr; }
+
+function evalExpr(s){
+  const norm = s.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')
+                 .replace(/(\d+(?:\.\d+)?)%/g,'($1/100)');
+  if(!/^[0-9+\-*/().\s]+$/.test(norm)) throw new Error('bad');
+  return Function('"use strict";return ('+norm+')')();
+}
+
+function equals(){
+  try{
+    const r = evalExpr(expr);
+    const clean = String(Math.round(r*1e10)/1e10);
+    state.history.unshift({ expr:expr, result:clean });
+    state.history = state.history.slice(0,60);
+    expr = clean;
+    showExpr(); save(); render();
+  }catch(e){ expr = 'Error'; showExpr(); }
+}
+
+$('keypad').addEventListener('click', e => {
+  const b = e.target.closest('button'); if(!b) return;
+  const act = b.dataset.act, val = b.dataset.val;
+  if(act==='num')      expr = (expr==='0'||expr==='Error') ? val : expr+val;
+  else if(act==='op')   expr += val;
+  else if(act==='dot'){  if(!expr.includes('.')) expr += '.'; }
+  else if(act==='back') expr = expr.slice(0,-1) || '0';
+  else if(act==='clear') expr = '0';
+  else if(act==='pct')   expr += '%';
+  else if(act==='neg')   expr = expr.startsWith('-') ? expr.slice(1) : '-'+expr;
+  else if(act==='eq'){    equals(); return; }
+  showExpr();
+});
+
+window.addEventListener('keydown', e => {
+  if(['INPUT','TEXTAREA'].includes(e.target.tagName)) return;
+  if(e.key>='0'&&e.key<='9') { expr = (expr==='0') ? e.key : expr+e.key; showExpr(); }
+  else if(['+','-','*','/','.','%'].includes(e.key)) { expr += e.key; showExpr(); }
+  else if(e.key==='Enter'){ e.preventDefault(); equals(); }
+});
+
+function renderHistory(){
+  const list = $('historyList');
+  $('histCount').textContent = state.history.length;
+  $('histMeta').textContent   = state.history.length;
+  if(!state.history.length){
+    list.innerHTML = '<div class="empty">No calculations yet</div>';
+    return;
+  }
+  list.innerHTML = '';
+  state.history.forEach(h => {
+    const d = document.createElement('div');
+    d.className = 'hist-item';
+    d.innerHTML = `<span class="expr">${esc(h.expr)}</span><span class="res">${esc(h.result)}</span>`;
+    d.onclick = () => { expr = h.result; showExpr(); };
+    list.appendChild(d);
+  });
+}
+
+/* ---------- sticky note ---------- */
+const note = $('note');
+note.value = state.note;
+$('noteCount').textContent = state.note.length + ' chars';
+
+let noteTimer;
+note.addEventListener('input', () => {
+  state.note = note.value;
+  $('noteCount').textContent = note.value.length + ' chars';
+  $('noteStatus').textContent = 'Saving…';
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => { save(); $('noteStatus').textContent = 'Saved'; }, 300);
+});
+$('noteClear').addEventListener('click', () => {
+  note.value = ''; state.note = '';
+  $('noteCount').textContent = '0 chars';
+  save(); toast('Note cleared');
+});
+
+/* ---------- clipboard (FIXED) ---------- */
+const clipInput = $('clipInput');
+
+function clipText(c){
+  if(typeof c === 'string') return c;
+  if(c && typeof c.text === 'string') return c.text;
+  return '';
+}
+
+function renderClips(){
+  const list = $('clipList');
+  $('clipMeta').textContent = state.clips.length;
+  list.innerHTML = '';
+
+  if(!state.clips.length){
+    list.innerHTML = '<div class="empty">No clips saved</div>';
+    return;
+  }
+
+  state.clips.forEach((c, i) => {
+    const text = clipText(c);
+    const row  = document.createElement('div');
+    row.className = 'clip-item';
+    row.innerHTML =
+      `<span class="txt" title="${esc(text)}">${esc(text)}</span>` +
+      `<span class="acts">` +
+        `<button class="mini" data-copy="${i}">Copy</button>` +
+        `<button class="mini" data-del="${i}">✕</button>` +
+      `</span>`;
+
+    row.querySelector('[data-copy]').onclick = () => copyToClipboard(text);
+    row.querySelector('[data-del]').onclick  = () => {
+      state.clips.splice(i, 1);
+      save(); render();
+      toast('Clip deleted');
+    };
+    list.appendChild(row);
+  });
+}
+
+function copyToClipboard(text){
+  const done = () => toast('Copied');
+  const fail = () => toast('Copy failed');
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done).catch(() => legacyCopy(text));
+  } else {
+    legacyCopy(text);
+  }
+
+  function legacyCopy(t){
+    try{
+      const ta = document.createElement('textarea');
+      ta.value = t;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      done();
+    }catch(e){ fail(); }
+  }
+}
+
+clipInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter'){
+    const t = clipInput.value.trim();
+    if(!t) return;
+    state.clips.unshift(t);          /* stored as a plain string */
+    clipInput.value = '';
+    save(); render();
+    toast('Clip saved');
+  }
+});
+
+/* ---------- clock ---------- */
+function tick(){
+  const d = new Date();
+  $('clock').textContent =
+    d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})
+    + ' · ' + d.toLocaleTimeString('en-GB');
+}
+
+/* ---------- render ---------- */
+function render(){
+  ['pCalc','pNotes','pClips'].forEach(k => {
+    const p = state.panels[k]; if(!p) return;
+    const el = $(k);
+    el.style.left   = p.x+'px';
+    el.style.top    = p.y+'px';
+    el.style.width  = p.w+'px';
+    el.style.height = p.h+'px';
+  });
+  renderHistory();
+  renderClips();
+}
+
+/* ---------- boot ---------- */
+bindDragResize();
+applyTheme();
+if(!localStorage.getItem(KEY)) placeDefaults();
+render();
+tick();
+setInterval(tick, 1000);
+window.addEventListener('resize', () => {
+  $('diag').textContent = `DPR ${(window.devicePixelRatio||1).toFixed(2)} · ${window.innerWidth}×${window.innerHeight}`;
+});
+
+})();
+</script>
+</body>
+</html>
